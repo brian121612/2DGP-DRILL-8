@@ -51,6 +51,7 @@ class AutoRun:
         self.boy.x += self.boy.dir * self.boy.speed
 
         if self.boy.x < 0 or self.boy.x > 800:
+            self.boy.face_dir *= -1
             self.boy.dir *= -1
 
         if get_time() - self.start_time > 5:
