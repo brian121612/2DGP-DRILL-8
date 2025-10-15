@@ -3,8 +3,10 @@ from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
 
 from state_machine import StateMachine
 
+from sdl2 import SDLK_a
+
 def a_pressed(e):
-    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == "a"
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
 
 
 def right_down(e):
@@ -57,10 +59,10 @@ class AutoRun:
     def draw(self):
         if self.boy.face_dir == 1: # right
             self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100,
-                                     self.boy.x,  self.boy.y, self.boy.size, self.boy.size)
+                                     self.boy.x,  self.boy.y + 15, self.boy.size, self.boy.size)
         else: # face_dir == -1: # left
             self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100,
-                                     self.boy.x, self.boy.y, self.boy.size, self.boy.size)
+                                     self.boy.x, self.boy.y + 15, self.boy.size, self.boy.size)
 
 
 class Run:
@@ -160,7 +162,8 @@ class Boy:
                              a_pressed : self.AUTORUN},
                 self.RUN : {right_down : self.IDLE, left_down : self.IDLE,
                             right_up : self.IDLE, left_up : self.IDLE},
-                self.AUTORUN : {a_pressed : self.AUTORUN}
+                self.AUTORUN : {a_pressed : self.AUTORUN, time_out: self.IDLE,
+                                right_down : self.RUN, left_down : self.RUN,}
             }
         )
 
