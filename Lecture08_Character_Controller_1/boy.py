@@ -30,24 +30,37 @@ class AutoRun:
 
     def __init__(self, boy):
         self.boy = boy
+        self.start_time = get_time()
 
     def enter(self, e):
         if a_pressed(e):
-            self.boy.dir = self.boy.face_dir = 1
+            self.boy.dir = self.boy.face_dir = -1
+            self.boy.speed = 10
+            self.boy.size = 150
+            self.start_time = get_time()
 
 
     def exit(self, e):
-        pass
+        self.boy.speed = 5
+        self.boy.size = 100
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        self.boy.x += self.boy.dir * 5
+        self.boy.x += self.boy.dir * self.boy.speed
+
+        if self.boy.x < 0 or self.boy.x > 800:
+            self.boy.dir *= -1
+
+        if get_time() - self.start_time > 5:
+            self.boy.state_machine.handle_state_event(("TIME_OUT", None))
 
     def draw(self):
         if self.boy.face_dir == 1: # right
-            self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100, self.boy.x,  self.boy.y)
+            self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100,
+                                     self.boy.x,  self.boy.y, self.boy.size, self.boy.size)
         else: # face_dir == -1: # left
-            self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
+            self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100,
+                                     self.boy.x, self.boy.y, self.boy.size, self.boy.size)
 
 
 class Run:
@@ -129,6 +142,8 @@ class Boy:
         self.frame = 0
         self.face_dir = 1
         self.dir = 0
+        self.size = 100
+        self.speed = 5
         self.image = load_image('animation_sheet.png')
 
         self.IDLE = Idle(self)
@@ -141,9 +156,10 @@ class Boy:
                 self.SLEEP : {space_down : self.IDLE},
                 self.IDLE : {time_out : self.SLEEP,
                              right_down : self.RUN, left_down : self.RUN,
-                             right_up : self.RUN, left_up : self.RUN},
-                self.RUN : {right_down: self.IDLE, left_down: self.IDLE,
-                            right_up: self.IDLE, left_up: self.IDLE},
+                             right_up : self.RUN, left_up : self.RUN,
+                             a_pressed : self.AUTORUN},
+                self.RUN : {right_down : self.IDLE, left_down : self.IDLE,
+                            right_up : self.IDLE, left_up : self.IDLE},
                 self.AUTORUN : {a_pressed : self.AUTORUN}
             }
         )
